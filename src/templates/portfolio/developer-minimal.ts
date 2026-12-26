@@ -52,7 +52,8 @@ export const developerMinimalTemplate: WebsiteTemplate = {
       { id: 'experience', label: 'Experience', optional: true, defaultEnabled: true },
       { id: 'contact', label: 'Contact', defaultEnabled: true },
     ],
-    features: ['responsive', 'filterable-grid', 'resume-timeline'],
+    features: ['responsive', 'animations', 'filterable-grid', 'resume-timeline', '3d-webgl'],
+    threejs: true,
     defaultTheme: {
       primaryColor: '#18181b',
       secondaryColor: '#2563eb',
@@ -89,14 +90,19 @@ export const developerMinimalTemplate: WebsiteTemplate = {
     }
 
     if (ctx.isSectionEnabled('hero')) {
-      parts.push(`<header ${secAttr(ctx, 'hero', 'dv-hero')}>
-        <div class="dv-wrap">
-          <p class="dv-kicker">${ctx.escapeHtml(str(ctx.data.role))}</p>
-          <h1>${ctx.escapeHtml(str(ctx.data.bio))}</h1>
-          ${ctx.data.availability ? `<p class="dv-avail">${ctx.escapeHtml(ctx.data.availability)}</p>` : ''}
-          <div class="dv-actions">
-            <a href="#projects" class="dv-btn">View Projects</a>
-            <a href="mailto:${ctx.escapeAttr(ctx.data.email)}" class="dv-btn-ghost">Get in touch</a>
+      parts.push(`<header ${secAttr(ctx, 'hero', 'dv-hero wc-three-host')} data-wc-three-host>
+        <div class="dv-wrap dv-hero-grid">
+          <div class="dv-hero-copy">
+            <p class="dv-kicker">${ctx.escapeHtml(str(ctx.data.role))}</p>
+            <h1>${ctx.escapeHtml(str(ctx.data.bio))}</h1>
+            ${ctx.data.availability ? `<p class="dv-avail">${ctx.escapeHtml(ctx.data.availability)}</p>` : ''}
+            <div class="dv-actions">
+              <a href="#projects" class="dv-btn">View Projects</a>
+              <a href="mailto:${ctx.escapeAttr(ctx.data.email)}" class="dv-btn-ghost">Get in touch</a>
+            </div>
+          </div>
+          <div class="dv-3d-stage" aria-hidden="true">
+            <div class="wc-three-mount wc-three-interactive" data-wc-three="code-constellation" aria-hidden="true"></div>
           </div>
         </div>
       </header>`);
@@ -171,9 +177,12 @@ export const developerMinimalTemplate: WebsiteTemplate = {
 .dv-links { display: flex; gap: 1.5rem; font-size: 0.9rem; color: var(--wc-muted); }
 .dv-links a { text-decoration: none; }
 .dv-links a:hover { color: var(--wc-text); }
-.dv-hero { padding: calc(var(--wc-space) * 1.1) 0 var(--wc-space); }
+.dv-hero { padding: calc(var(--wc-space) * 0.9) 0 calc(var(--wc-space) * 0.85); }
+.dv-hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 2.5rem; align-items: center; }
+.dv-hero-copy { position: relative; z-index: 2; }
+.dv-3d-stage { position: relative; width: 100%; height: clamp(240px, 32vw, 340px); border-radius: var(--wc-radius); background: radial-gradient(circle at 50% 50%, rgba(37,99,235,0.06) 0%, transparent 72%); overflow: hidden; }
 .dv-kicker { font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; color: var(--wc-secondary); margin-bottom: 1.25rem; }
-.dv-hero h1 { font-size: clamp(1.85rem, 4vw, 3.1rem); font-weight: 600; letter-spacing: -0.025em; max-width: 24ch; line-height: 1.2; }
+.dv-hero h1 { font-size: clamp(1.8rem, 3.8vw, 2.85rem); font-weight: 600; letter-spacing: -0.025em; max-width: 24ch; line-height: 1.2; }
 .dv-avail { margin-top: 1.25rem; color: var(--wc-muted); font-size: 0.95rem; }
 .dv-actions { margin-top: 2rem; display: flex; gap: 0.85rem; flex-wrap: wrap; }
 .dv-btn { background: var(--wc-primary); color: var(--wc-btn-text); padding: 0.75rem 1.4rem; border-radius: var(--wc-radius); text-decoration: none; font-size: 0.9rem; font-weight: 500; }
@@ -186,7 +195,8 @@ export const developerMinimalTemplate: WebsiteTemplate = {
 .dv-filters button { background: transparent; border: 1px solid rgba(0,0,0,0.12); padding: 0.4rem 0.9rem; border-radius: var(--wc-radius); font: inherit; font-size: 0.82rem; cursor: pointer; color: var(--wc-muted); }
 .dv-filters button.active { background: var(--wc-primary); color: var(--wc-btn-text); border-color: var(--wc-primary); }
 .dv-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
-.dv-card { border: 1px solid rgba(0,0,0,0.1); border-radius: var(--wc-radius); padding: 1.5rem; display: flex; flex-direction: column; gap: 0.65rem; background: var(--wc-bg); }
+.dv-card { border: 1px solid rgba(0,0,0,0.1); border-radius: var(--wc-radius); padding: 1.5rem; display: flex; flex-direction: column; gap: 0.65rem; background: var(--wc-bg); transition: transform 0.25s cubic-bezier(0.16,1,0.3,1), border-color 0.25s ease; }
+.dv-card:hover { transform: translateY(-4px); border-color: var(--wc-secondary); }
 .dv-card-top { display: flex; justify-content: space-between; font-family: "IBM Plex Mono", monospace; font-size: 0.76rem; color: var(--wc-muted); }
 .dv-card h3 { font-size: 1.15rem; font-weight: 600; }
 .dv-card p { font-size: 0.92rem; color: var(--wc-muted); flex: 1; }
@@ -203,6 +213,10 @@ export const developerMinimalTemplate: WebsiteTemplate = {
 .dv-mail { display: inline-block; margin-top: 0.75rem; font-size: clamp(1.2rem, 2.5vw, 1.8rem); font-weight: 600; color: var(--wc-secondary); text-decoration: none; }
 .dv-socials { display: flex; gap: 1.5rem; font-size: 0.92rem; }
 .dv-socials a { text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+@media (max-width: 820px) {
+  .dv-hero-grid { grid-template-columns: 1fr; }
+  .dv-3d-stage { height: 220px; }
+}
 @media (max-width: 720px) {
   .dv-grid, .dv-skills, .dv-row { grid-template-columns: 1fr; }
 }

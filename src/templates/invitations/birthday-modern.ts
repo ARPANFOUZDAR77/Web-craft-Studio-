@@ -40,7 +40,8 @@ export const birthdayModernTemplate: WebsiteTemplate = {
       { id: 'rsvp', label: 'RSVP Note', optional: true, defaultEnabled: true },
       { id: 'footer', label: 'Footer', defaultEnabled: true },
     ],
-    features: ['responsive', 'countdown', 'rsvp-form', 'maps-link'],
+    features: ['responsive', 'animations', 'countdown', 'rsvp-form', 'maps-link', '3d-webgl'],
+    threejs: true,
     defaultTheme: {
       primaryColor: '#ea580c',
       secondaryColor: '#0f172a',
@@ -71,9 +72,12 @@ export const birthdayModernTemplate: WebsiteTemplate = {
             <p class="bd-lead">${ctx.escapeHtml(str(ctx.data.intro))}</p>
             <a class="bd-cta" href="#rsvp">Save Your Spot</a>
           </div>
-          <div class="bd-poster">
-            <span class="bd-big-num">${ctx.escapeHtml((milestone.match(/\d+/) || ['30'])[0])}</span>
-            <p>${ctx.escapeHtml(dateLabel)}</p>
+          <div class="bd-poster wc-three-host" data-wc-three-host>
+            <div class="wc-three-mount wc-three-interactive" data-wc-three="confetti-sculpt" aria-hidden="true"></div>
+            <div class="bd-poster-copy">
+              <span class="bd-big-num">${ctx.escapeHtml((milestone.match(/\d+/) || ['30'])[0])}</span>
+              <p>${ctx.escapeHtml(dateLabel)}</p>
+            </div>
           </div>
         </div>
       </header>`);
@@ -129,9 +133,10 @@ export const birthdayModernTemplate: WebsiteTemplate = {
 .bd-hero h1 { font-size: clamp(2.4rem, 5.5vw, 4.2rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 1.25rem; }
 .bd-lead { font-size: 1.1rem; color: var(--wc-muted); max-width: 48ch; margin-bottom: 2rem; }
 .bd-cta { display: inline-block; background: var(--wc-primary); color: var(--wc-btn-text); padding: 0.9rem 1.8rem; border-radius: var(--wc-radius); font-weight: 600; text-decoration: none; border: none; cursor: pointer; font-size: 0.95rem; }
-.bd-poster { aspect-ratio: 4/5; background: var(--wc-secondary); color: #fff; border-radius: var(--wc-radius); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 2rem; }
-.bd-big-num { font-size: clamp(5rem, 12vw, 8.5rem); font-weight: 800; line-height: 1; color: var(--wc-primary); }
-.bd-poster p { margin-top: 1rem; font-size: 1rem; opacity: 0.9; }
+.bd-poster { position: relative; aspect-ratio: 4/5; background: radial-gradient(circle at 50% 35%, #263449 0%, var(--wc-secondary) 75%); color: #fff; border-radius: var(--wc-radius); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 2rem; overflow: hidden; }
+.bd-poster-copy { position: relative; z-index: 2; pointer-events: none; text-shadow: 0 8px 26px rgba(15,23,42,0.72); }
+.bd-big-num { display: block; font-size: clamp(5rem, 12vw, 8.5rem); font-weight: 800; line-height: 1; color: #ffffff; }
+.bd-poster p { margin-top: 0.75rem; font-size: 1rem; opacity: 0.94; font-weight: 600; letter-spacing: 0.04em; }
 .bd-sec { padding: var(--wc-space) 0; }
 .bd-surface { background: var(--wc-surface); }
 .bd-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
@@ -155,18 +160,5 @@ export const birthdayModernTemplate: WebsiteTemplate = {
   .bd-poster { aspect-ratio: 16/9; }
 }
 `,
-  js: `
-(function () {
-  var f = document.getElementById('bdForm');
-  var m = document.getElementById('bdMsg');
-  if (f && m) {
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var g = f.querySelector('[name="guest"]').value.trim();
-      m.textContent = 'Awesome, ' + g + '! See you on the dance floor (recorded locally on this browser).';
-      f.reset();
-    });
-  }
-})();
-`,
+  js: `/* Form submission handled by global WebCraft form runtime (Forms & Bookings settings) */`,
 };

@@ -231,16 +231,7 @@ export const minimalBotanicalWeddingTemplate: WebsiteTemplate = {
     }
     tick(); setInterval(tick, 1000);
   }
-  var f = document.getElementById('mbForm');
-  var m = document.getElementById('mbMsg');
-  if (f && m) {
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var g = f.querySelector('[name="guest"]').value.trim();
-      m.textContent = 'Thank you, ' + g + '! Your RSVP has been recorded locally.';
-      f.reset();
-    });
-  }
+  /* RSVP submission handled by global WebCraft form runtime (Forms & Bookings settings) */
 })();
 `,
 };

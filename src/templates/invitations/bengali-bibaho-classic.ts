@@ -586,11 +586,8 @@ export const bengaliBibahoClassicTemplate: WebsiteTemplate = {
     tick(); setInterval(tick, 1000);
   }
   var form = document.getElementById('bbForm');
-  var msg = document.getElementById('bbMsg');
-  if (form && msg) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var name = form.querySelector('[name="guest"]').value.trim();
+  if (form) {
+    form.addEventListener('wc:form-success', function () {
       var btn = form.querySelector('button[type="submit"]');
       if (!pr && btn) {
         var r = btn.getBoundingClientRect();
@@ -608,8 +605,6 @@ export const bengaliBibahoClassicTemplate: WebsiteTemplate = {
           (function (n) { setTimeout(function () { n.remove(); }, 1400); })(p);
         }
       }
-      msg.textContent = 'Dhanyabad, ' + name + '! Your blessings and RSVP have been recorded locally.';
-      form.reset();
     });
   }
 })();

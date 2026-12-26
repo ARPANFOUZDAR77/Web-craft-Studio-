@@ -43,7 +43,8 @@ export const productLandingTemplate: WebsiteTemplate = {
       { id: 'faq', label: 'FAQ Accordion', optional: true, defaultEnabled: true },
       { id: 'footer', label: 'Footer', defaultEnabled: true },
     ],
-    features: ['responsive', 'faq-accordion'],
+    features: ['responsive', 'faq-accordion', '3d-webgl'],
+    threejs: true,
     defaultTheme: {
       primaryColor: '#111827',
       secondaryColor: '#2563eb',
@@ -75,7 +76,10 @@ export const productLandingTemplate: WebsiteTemplate = {
             <p class="pr-lead">${ctx.escapeHtml(str(ctx.data.subheadline))}</p>
             <div class="pr-actions"><a href="mailto:${ctx.escapeAttr(ctx.data.cta_email)}" class="pr-btn">Reserve Now</a><a href="#features" class="pr-link">Specifications &rarr;</a></div>
           </div>
-          ${img ? `<img class="pr-img" src="${ctx.escapeAttr(img)}" alt="${ctx.escapeAttr(prod)}" />` : ''}
+          <div class="pr-stage wc-three-host" data-wc-three-host>
+            ${img ? `<img class="pr-img wc-three-fallback wc-three-hide-when-ready" src="${ctx.escapeAttr(img)}" alt="${ctx.escapeAttr(prod)}" />` : ''}
+            <div class="wc-three-mount wc-three-interactive" data-wc-three="hardware-dial" aria-hidden="true"></div>
+          </div>
         </div>
       </header>`);
     }
@@ -115,7 +119,8 @@ export const productLandingTemplate: WebsiteTemplate = {
 .pr-actions { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
 .pr-btn { background: var(--wc-primary); color: var(--wc-btn-text); padding: 0.85rem 1.8rem; border-radius: var(--wc-radius); text-decoration: none; font-weight: 600; }
 .pr-link { color: var(--wc-primary); text-decoration: none; font-weight: 500; }
-.pr-img { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: var(--wc-radius); }
+.pr-stage { position: relative; width: 100%; aspect-ratio: 16/10; border-radius: var(--wc-radius); overflow: hidden; background: radial-gradient(circle at 50% 40%, #f1f5f9 0%, #e2e8f0 100%); border: 1px solid rgba(17,24,39,0.08); }
+.pr-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: var(--wc-radius); }
 .pr-sec { padding: var(--wc-space) 0; }
 .pr-surface { background: var(--wc-surface); }
 .pr-sec h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 2rem; }

@@ -189,17 +189,5 @@ export const nonprofitCommunityTemplate: WebsiteTemplate = {
   .np-links { display: none; }
 }
 `,
-  js: `
-(function () {
-  var f = document.getElementById('np-form');
-  var m = document.getElementById('np-msg');
-  if (f && m) {
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      m.textContent = 'Thank you for volunteering! Demo signup saved locally.';
-      f.reset();
-    });
-  }
-})();
-`,
+  js: `/* Form submission handled by global WebCraft form runtime (Forms & Bookings settings) */`,
 };

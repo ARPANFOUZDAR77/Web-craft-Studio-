@@ -218,16 +218,7 @@ export const goldenAnniversaryTemplate: WebsiteTemplate = {
     tick();
     setInterval(tick, 30000);
   }
-  var form = document.getElementById('an-rsvp-form');
-  var msg = document.getElementById('an-rsvp-msg');
-  if (form && msg) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var nameInput = form.querySelector('input[type="text"]');
-      msg.textContent = 'Thank you, ' + (nameInput ? nameInput.value.trim() : 'friend') + '! Demo RSVP noted locally.';
-      form.reset();
-    });
-  }
+  /* RSVP submission handled by global WebCraft form runtime (Forms & Bookings settings) */
 })();
 `,
 };

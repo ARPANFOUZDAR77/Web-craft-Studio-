@@ -14,6 +14,7 @@ import {
   Palette,
   Redo2,
   Save,
+  Send,
   Settings2,
   SlidersHorizontal,
   Smartphone,
@@ -22,6 +23,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import {
+  FormActionConfig,
   PreviewViewport,
   ProjectRecord,
   SectionConfig,
@@ -30,10 +32,12 @@ import {
   WebsiteTemplate,
 } from '../../types';
 import { buildPreviewHtml } from '../../engines/preview-engine/previewBuilder';
+import { templateHasForms } from '../../engines/template-engine/renderer';
 import { DynamicForm } from '../../components/editor/DynamicForm';
 import { ThemePanel } from '../../components/editor/ThemePanel';
 import { SectionsPanel } from '../../components/editor/SectionsPanel';
 import { ImagesPanel } from '../../components/editor/ImagesPanel';
+import { FormsPanel } from '../../components/editor/FormsPanel';
 import { LivePreviewFrame } from '../../components/editor/LivePreviewFrame';
 import { ExportModal } from '../../components/editor/ExportModal';
 
@@ -46,7 +50,7 @@ interface ProjectEditorPageProps {
   initialExportOpen?: boolean;
 }
 
-type LeftTab = 'sections' | 'content' | 'images' | 'theme' | 'typography' | 'layout' | 'settings';
+type LeftTab = 'sections' | 'content' | 'images' | 'forms' | 'theme' | 'typography' | 'layout' | 'settings';
 
 const LEFT_TABS: Array<{
   id: LeftTab;
@@ -56,6 +60,7 @@ const LEFT_TABS: Array<{
   { id: 'sections', label: 'Sections', icon: Layers },
   { id: 'content', label: 'Content', icon: FileText },
   { id: 'images', label: 'Images', icon: Image },
+  { id: 'forms', label: 'Forms', icon: Send },
   { id: 'theme', label: 'Theme', icon: Palette },
   { id: 'typography', label: 'Type', icon: Type },
   { id: 'layout', label: 'Layout', icon: LayoutTemplate },
@@ -165,6 +170,14 @@ export const ProjectEditorPage: React.FC<ProjectEditorPageProps> = ({
   };
 
   const previewHtml = useMemo(() => buildPreviewHtml(template, draft), [template, draft]);
+  const hasForms = useMemo(() => templateHasForms(template, draft), [template, draft]);
+  const suggestedEmail = useMemo(() => {
+    const emailField = template.manifest.fields.find((f) => f.type === 'email');
+    if (!emailField) return undefined;
+    const raw = draft.data[emailField.name];
+    return typeof raw === 'string' && raw.trim() ? raw.trim() : undefined;
+  }, [template, draft.data]);
+  const formsNeedSetup = hasForms && (!draft.formConfig || draft.formConfig.mode === 'demo');
 
   const handleManualSave = async () => {
     if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
@@ -261,6 +274,13 @@ export const ProjectEditorPage: React.FC<ProjectEditorPageProps> = ({
     applyDraftUpdate((prev) => ({
       ...prev,
       sections: prev.sections.map((s) => (s.id === id ? { ...s, ...patch } : s)),
+    }));
+  };
+
+  const handleFormConfigChange = (nextConfig: FormActionConfig) => {
+    applyDraftUpdate((prev) => ({
+      ...prev,
+      formConfig: nextConfig,
     }));
   };
 
@@ -428,7 +448,7 @@ export const ProjectEditorPage: React.FC<ProjectEditorPageProps> = ({
                   key={t.id}
                   type="button"
                   onClick={() => setLeftTab(t.id)}
-                  className={`w-13 py-2 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium transition-colors cursor-pointer ${
+                  className={`relative w-13 py-2 rounded-lg flex flex-col items-center gap-1 text-[10px] font-medium transition-colors cursor-pointer ${
                     active
                       ? 'bg-neutral-200/80 dark:bg-slate-800 text-neutral-900 dark:text-white'
                       : 'text-neutral-500 dark:text-slate-400 hover:text-neutral-900 dark:hover:text-slate-100'
@@ -436,6 +456,13 @@ export const ProjectEditorPage: React.FC<ProjectEditorPageProps> = ({
                 >
                   <Icon className="w-4 h-4" />
                   <span>{t.label}</span>
+                  {t.id === 'forms' && formsNeedSetup && (
+                    <span
+                      className="absolute top-1.5 right-2.5 w-1.5 h-1.5 rounded-full bg-amber-500"
+                      title="Form destination not configured yet"
+                      aria-hidden="true"
+                    />
+                  )}
                 </button>
               );
             })}
@@ -444,7 +471,11 @@ export const ProjectEditorPage: React.FC<ProjectEditorPageProps> = ({
           {/* Active Control Panel */}
           <div className="flex-1 overflow-y-auto p-4 min-w-0">
             <h2 className="text-sm font-semibold text-neutral-900 dark:text-slate-100 mb-4 capitalize">
-              {leftTab === 'typography' ? 'Typography' : leftTab}
+              {leftTab === 'typography'
+                ? 'Typography'
+                : leftTab === 'forms'
+                ? 'Forms & Bookings'
+                : leftTab}
             </h2>
 
             {leftTab === 'sections' && (
@@ -490,6 +521,15 @@ export const ProjectEditorPage: React.FC<ProjectEditorPageProps> = ({
                 }}
                 onRemove={handleImageRemove}
                 onError={(msg) => onToast('error', msg)}
+              />
+            )}
+
+            {leftTab === 'forms' && (
+              <FormsPanel
+                hasForms={hasForms}
+                config={draft.formConfig}
+                suggestedEmail={suggestedEmail}
+                onChange={handleFormConfigChange}
               />
             )}
 

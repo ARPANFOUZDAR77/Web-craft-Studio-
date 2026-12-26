@@ -55,6 +55,7 @@ FILES INCLUDED
 index.html        Main website document
 css/style.css     Complete styling and theme variables
 js/script.js      Interactive website functionality
+js/wc-three.js    Offline 3D WebGL scene runtime (included on 3D templates)
 assets/images/    Local images bundled with your website
 README.txt        This guide
 
@@ -62,8 +63,9 @@ PREVIEW LOCALLY
 ---------------
 Double-click index.html to open your website directly in any modern
 web browser. No server, login, or internet connection is required for
-local content. (Any external links you added, such as social profiles
-or Google Maps URLs, require an internet connection when clicked.)
+local content. (Any external links you added, such as social profiles,
+Google Maps URLs, WhatsApp links, or form endpoints, require an
+internet connection when used.)
 
 HOW TO HOST ONLINE FOR FREE
 ---------------------------
@@ -157,6 +159,63 @@ export function validateProjectForExport(
     });
   }
 
+  // Warn about static-site forms that are still in preview/demo mode or missing destination details
+  if (/<form\b/i.test(previewDoc.html)) {
+    const fc = project.formConfig;
+    const mode = fc?.mode ?? 'demo';
+    if (mode === 'demo') {
+      issues.push({
+        level: 'warning',
+        code: 'FORM_DEMO_MODE',
+        message: 'This website includes a form currently set to Preview Only. Open "Forms" in the editor to connect Email, WhatsApp, a Form Service URL, or an external booking link.',
+      });
+    } else if (mode === 'mailto' && (!fc?.email || !fc.email.includes('@'))) {
+      issues.push({
+        level: 'warning',
+        code: 'FORM_EMAIL_MISSING',
+        message: 'Form mode is Email App (mailto), but no valid recipient email is set in the Forms tab.',
+      });
+    } else if (mode === 'whatsapp' && (fc?.whatsapp ?? '').replace(/[^0-9]/g, '').length < 7) {
+      issues.push({
+        level: 'warning',
+        code: 'FORM_WHATSAPP_MISSING',
+        message: 'Form mode is WhatsApp, but no valid phone number with country code is set in the Forms tab.',
+      });
+    } else if (mode === 'endpoint' && !/^https?:\/\/\S+$/i.test((fc?.endpointUrl ?? '').trim())) {
+      issues.push({
+        level: 'warning',
+        code: 'FORM_ENDPOINT_MISSING',
+        message: 'Form mode is Form Service URL (POST), but no valid https:// endpoint is set in the Forms tab.',
+      });
+    } else if (mode === 'external' && !/^https?:\/\/\S+$/i.test((fc?.externalUrl ?? '').trim())) {
+      issues.push({
+        level: 'warning',
+        code: 'FORM_EXTERNAL_MISSING',
+        message: 'Form mode is Booking / External Link, but no valid https:// URL is set in the Forms tab.',
+      });
+    }
+  }
+
+  // Warn about placeholder example emails or registration links left unchanged
+  for (const field of template.manifest.fields) {
+    const val = project.data[field.name];
+    if (typeof val !== 'string') continue;
+    const trimmed = val.trim();
+    if (field.type === 'email' && /\.example$/i.test(trimmed)) {
+      issues.push({
+        level: 'warning',
+        code: 'PLACEHOLDER_EMAIL',
+        message: `Replace the sample email "${trimmed}" in "${field.label}" with your real email address.`,
+      });
+    } else if (field.type === 'url' && /^https?:\/\/(www\.)?example\.com\/?$/i.test(trimmed)) {
+      issues.push({
+        level: 'warning',
+        code: 'PLACEHOLDER_URL',
+        message: `Replace the sample link "${trimmed}" in "${field.label}" with your real booking or registration link.`,
+      });
+    }
+  }
+
   // Count referenced local images
   const assetRefs = new Set<string>(template.assets ?? []);
   Object.keys(project.images).forEach((k) => assetRefs.add(k));
@@ -221,11 +280,21 @@ export async function exportProjectAsZip(
     return fallback;
   };
 
+  let threeJsPath: string | undefined;
+  if (template.manifest.threejs) {
+    const threeAsset = await fetchLocalAssetAsBlob('/vendor/wc-three.js');
+    if (threeAsset) {
+      root.file('js/wc-three.js', threeAsset.blob);
+      threeJsPath = 'js/wc-three.js';
+    }
+  }
+
   const doc = buildCompleteDocument(template, project, {
     inlineAssets: false,
     imageResolver: resolveForZip,
     cssPath: 'css/style.css',
     jsPath: 'js/script.js',
+    threeJsPath,
     isPreview: false,
   });
 
@@ -295,9 +364,18 @@ export async function exportProjectAsSingleHtml(
     return fallback;
   };
 
+  let inlineThreeJsCode: string | undefined;
+  if (template.manifest.threejs) {
+    const threeAsset = await fetchLocalAssetAsBlob('/vendor/wc-three.js');
+    if (threeAsset) {
+      inlineThreeJsCode = await threeAsset.blob.text();
+    }
+  }
+
   const doc = buildCompleteDocument(template, project, {
     inlineAssets: true,
     imageResolver: resolveForSingle,
+    inlineThreeJsCode,
     isPreview: false,
   });
 

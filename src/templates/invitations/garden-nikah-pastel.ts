@@ -278,16 +278,7 @@ export const gardenNikahPastelTemplate: WebsiteTemplate = {
     }
     tick(); setInterval(tick, 1000);
   }
-  var form = document.getElementById('gnForm');
-  var msg = document.getElementById('gnMsg');
-  if (form && msg) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var name = form.querySelector('[name="guest"]').value.trim();
-      msg.textContent = 'JazakAllah Khair, ' + name + '! Your response is noted locally.';
-      form.reset();
-    });
-  }
+  /* RSVP submission handled by global WebCraft form runtime (Forms & Bookings settings) */
 })();
 `,
 };

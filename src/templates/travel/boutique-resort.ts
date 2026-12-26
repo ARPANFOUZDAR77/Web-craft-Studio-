@@ -216,17 +216,5 @@ export const boutiqueResortTemplate: WebsiteTemplate = {
   .bh-links { display: none; }
 }
 `,
-  js: `
-(function () {
-  var f = document.getElementById('bh-inq-form');
-  var msg = document.getElementById('bh-msg');
-  if (f && msg) {
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      msg.textContent = 'Demo preview: inquiry captured locally. Connect a booking email or backend after export.';
-      f.reset();
-    });
-  }
-})();
-`,
+  js: `/* Form submission handled by global WebCraft form runtime (Forms & Bookings settings) */`,
 };

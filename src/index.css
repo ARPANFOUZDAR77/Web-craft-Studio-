@@ -49,6 +49,143 @@
   background: rgba(100, 116, 139, 0.55);
 }
 
+/* Template Thumbnail Motion System (compositor-only transform & opacity) */
+@keyframes wcThumbKenBurns {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  50% { transform: scale(1.06) translate3d(-1.5%, -1%, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+
+@keyframes wcThumbFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -4px, 0); }
+}
+
+@keyframes wcThumbFloatSlow {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, -3px, 0) rotate(1.2deg); }
+}
+
+@keyframes wcThumbOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes wcThumbOrbitRev {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes wcThumbEq {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes wcThumbWave {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(-6px, 2px, 0); }
+}
+
+@keyframes wcThumbTilePulse {
+  0%, 100% { opacity: 0.25; transform: translate3d(0, 0, 0); }
+  50% { opacity: 0.9; transform: translate3d(0, -2.5px, 0); }
+}
+
+@keyframes wcThumbSheen {
+  from { transform: translateX(-140%) skewX(-18deg); }
+  to { transform: translateX(260%) skewX(-18deg); }
+}
+
+.wc-thumb-photo {
+  transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.group:hover .wc-thumb-photo {
+  animation: wcThumbKenBurns 9s ease-in-out infinite;
+}
+
+.wc-thumb-float {
+  animation: wcThumbFloat 4.8s ease-in-out infinite;
+}
+
+.wc-thumb-float-delay {
+  animation: wcThumbFloat 5.4s ease-in-out -2.2s infinite;
+}
+
+.wc-thumb-float-slow {
+  animation: wcThumbFloatSlow 6.2s ease-in-out infinite;
+}
+
+.wc-thumb-orbit {
+  animation: wcThumbOrbit 22s linear infinite;
+}
+
+.wc-thumb-orbit-rev {
+  animation: wcThumbOrbitRev 16s linear infinite;
+}
+
+.wc-thumb-orbit-fast {
+  animation: wcThumbOrbit 10s linear infinite;
+}
+
+.group:hover .wc-thumb-orbit {
+  animation-duration: 11s;
+}
+
+.group:hover .wc-thumb-orbit-rev {
+  animation-duration: 8s;
+}
+
+.wc-thumb-eq-1 { transform-origin: bottom; animation: wcThumbEq 0.95s ease-in-out infinite; }
+.wc-thumb-eq-2 { transform-origin: bottom; animation: wcThumbEq 0.72s ease-in-out -0.25s infinite; }
+.wc-thumb-eq-3 { transform-origin: bottom; animation: wcThumbEq 1.1s ease-in-out -0.45s infinite; }
+.wc-thumb-eq-4 { transform-origin: bottom; animation: wcThumbEq 0.82s ease-in-out -0.15s infinite; }
+.wc-thumb-eq-5 { transform-origin: bottom; animation: wcThumbEq 0.98s ease-in-out -0.35s infinite; }
+
+.wc-thumb-wave {
+  animation: wcThumbWave 6s ease-in-out infinite;
+}
+
+.wc-thumb-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  overflow: hidden;
+}
+
+.wc-thumb-sheen::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 38%;
+  height: 140%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.group:hover .wc-thumb-sheen::after {
+  opacity: 1;
+  animation: wcThumbSheen 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.wc-thumb-zoom {
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .wc-thumb-zoom {
+  transform: scale(1.035);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

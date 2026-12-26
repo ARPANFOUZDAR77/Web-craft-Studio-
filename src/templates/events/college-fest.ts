@@ -36,7 +36,8 @@ export const collegeFestTemplate: WebsiteTemplate = {
       { id: 'events', label: 'Flagship Events', defaultEnabled: true },
       { id: 'contact', label: 'Venue & Organizers', defaultEnabled: true },
     ],
-    features: ['responsive', 'countdown', 'event-schedule'],
+    features: ['responsive', 'countdown', 'event-schedule', '3d-webgl'],
+    threejs: true,
     defaultTheme: {
       primaryColor: '#f59e0b',
       secondaryColor: '#38bdf8',
@@ -58,8 +59,10 @@ export const collegeFestTemplate: WebsiteTemplate = {
     const parts: string[] = [];
 
     if (ctx.isSectionEnabled('hero')) {
-      parts.push(`<header ${secAttr(ctx, 'hero', 'cfst-hero')}>
-        <div class="cfst-wrap">
+      parts.push(`<header ${secAttr(ctx, 'hero', 'cfst-hero wc-three-host')} data-wc-three-host>
+        <div class="wc-three-mount" data-wc-three="festival-wave" aria-hidden="true"></div>
+        <div class="cfst-scrim" aria-hidden="true"></div>
+        <div class="cfst-wrap cfst-hero-inner">
           <p class="cfst-org">${ctx.escapeHtml(str(ctx.data.college))} · ${ctx.escapeHtml(dateLabel)}</p>
           <h1>${ctx.escapeHtml(name)}</h1>
           <p class="cfst-tag">${ctx.escapeHtml(str(ctx.data.tagline))}</p>
@@ -90,7 +93,9 @@ export const collegeFestTemplate: WebsiteTemplate = {
   },
   css: `
 .cfst-wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; }
-.cfst-hero { padding: calc(var(--wc-space) * 1.15) 0; text-align: center; }
+.cfst-hero { position: relative; min-height: min(86vh, 700px); display: flex; align-items: center; padding: calc(var(--wc-space) * 1.15) 0; text-align: center; background: radial-gradient(circle at 50% 35%, rgba(56,189,248,0.16), transparent 55%), var(--wc-bg); overflow: hidden; }
+.cfst-scrim { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(15,23,42,0.45) 0%, rgba(15,23,42,0.82) 100%); pointer-events: none; z-index: 1; }
+.cfst-hero-inner { position: relative; z-index: 2; width: 100%; }
 .cfst-org { color: var(--wc-secondary); font-weight: 600; font-size: 0.9rem; margin-bottom: 1rem; }
 .cfst-hero h1 { font-size: clamp(3rem, 8vw, 6rem); font-weight: 800; letter-spacing: -0.04em; color: #fff; margin-bottom: 1rem; }
 .cfst-tag { color: var(--wc-muted); font-size: 1.1rem; max-width: 560px; margin: 0 auto 2rem; }

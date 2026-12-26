@@ -41,6 +41,12 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
             <span className="tabular-nums">{manifest.sections.length} sections</span>
             <span aria-hidden="true">·</span>
             <span className="capitalize">{manifest.style}</span>
+            {manifest.threejs && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-medium text-blue-600 dark:text-sky-400">3D WebGL</span>
+              </>
+            )}
           </div>
           <h3 className="mt-1 text-base font-semibold text-neutral-900 dark:text-slate-100 truncate">
             {manifest.name}
@@ -85,7 +91,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
   }
 
   return (
-    <article className="group flex flex-col rounded-xl border border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden hover:border-neutral-300 dark:hover:border-slate-700 transition-colors">
+    <article className="group flex flex-col rounded-xl border border-neutral-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden hover:border-neutral-300 dark:hover:border-slate-700 hover:-translate-y-1 hover:shadow-lg hover:shadow-neutral-900/5 dark:hover:shadow-black/35 transition-all duration-300 ease-out">
       <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-neutral-200/80 dark:border-slate-800">
         <button
           type="button"
@@ -115,7 +121,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = ({
           <span aria-hidden="true">·</span>
           <span className="tabular-nums">{manifest.sections.length} sections</span>
           <span aria-hidden="true">·</span>
-          <span>Responsive</span>
+          <span>{manifest.threejs ? '3D WebGL' : 'Responsive'}</span>
         </div>
 
         <h3 className="mt-1.5 text-base font-semibold text-neutral-900 dark:text-slate-100 leading-snug">

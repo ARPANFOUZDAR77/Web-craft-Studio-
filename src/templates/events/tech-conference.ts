@@ -44,7 +44,8 @@ export const techConferenceTemplate: WebsiteTemplate = {
       { id: 'schedule', label: 'Agenda', defaultEnabled: true },
       { id: 'footer', label: 'Footer', defaultEnabled: true },
     ],
-    features: ['responsive', 'event-schedule', 'speakers'],
+    features: ['responsive', 'event-schedule', 'speakers', '3d-webgl'],
+    threejs: true,
     defaultTheme: {
       primaryColor: '#10b981',
       secondaryColor: '#fafafa',
@@ -66,8 +67,10 @@ export const techConferenceTemplate: WebsiteTemplate = {
     const parts: string[] = [];
 
     if (ctx.isSectionEnabled('hero')) {
-      parts.push(`<header ${secAttr(ctx, 'hero', 'tc2-hero')}>
-        <div class="tc2-wrap">
+      parts.push(`<header ${secAttr(ctx, 'hero', 'tc2-hero wc-three-host')} data-wc-three-host>
+        <div class="wc-three-mount tc2-3d" data-wc-three="geodesic-core" aria-hidden="true"></div>
+        <div class="tc2-scrim" aria-hidden="true"></div>
+        <div class="tc2-wrap tc2-hero-inner">
           <p class="tc2-meta">${ctx.escapeHtml(formatReadableDate(ctx.data.date))} · ${ctx.escapeHtml(str(ctx.data.location))}</p>
           <h1>${ctx.escapeHtml(name)}</h1>
           <p class="tc2-sub">${ctx.escapeHtml(str(ctx.data.subtitle))}</p>
@@ -102,7 +105,9 @@ export const techConferenceTemplate: WebsiteTemplate = {
   },
   css: `
 .tc2-wrap { max-width: 1080px; margin: 0 auto; padding: 0 1.5rem; }
-.tc2-hero { padding: calc(var(--wc-space) * 1.1) 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.tc2-hero { position: relative; min-height: min(82vh, 660px); display: flex; align-items: center; padding: calc(var(--wc-space) * 1.15) 0; border-bottom: 1px solid rgba(255,255,255,0.08); background: radial-gradient(circle at 75% 45%, rgba(16,185,129,0.14), transparent 48%), var(--wc-bg); overflow: hidden; }
+.tc2-scrim { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(9,9,11,0.92) 0%, rgba(9,9,11,0.64) 48%, rgba(9,9,11,0.18) 100%); pointer-events: none; z-index: 1; }
+.tc2-hero-inner { position: relative; z-index: 2; width: 100%; }
 .tc2-meta { font-family: "IBM Plex Mono", monospace; font-size: 0.86rem; color: var(--wc-primary); margin-bottom: 1rem; }
 .tc2-hero h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 700; letter-spacing: -0.03em; margin-bottom: 1rem; }
 .tc2-sub { font-size: 1.1rem; color: var(--wc-muted); max-width: 58ch; margin-bottom: 2rem; }

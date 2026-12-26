@@ -255,19 +255,5 @@ export const editorialJournalTemplate: WebsiteTemplate = {
   .ed-links { display: none; }
 }
 `,
-  js: `
-(function () {
-  var form = document.getElementById('ed-sub-form');
-  var fb = document.getElementById('ed-feedback');
-  if (form && fb) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var input = form.querySelector('input[type="email"]');
-      var email = input ? input.value.trim() : '';
-      fb.textContent = 'Demo preview: "' + email + '" noted locally. Connect your mailing tool after export.';
-      form.reset();
-    });
-  }
-})();
-`,
+  js: `/* Form submission handled by global WebCraft form runtime (Forms & Bookings settings) */`,
 };

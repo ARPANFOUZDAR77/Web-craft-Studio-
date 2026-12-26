@@ -12,7 +12,8 @@ export const saasLaunchTemplate: WebsiteTemplate = {
     version: '1.0.0',
     addedAt: '2026-12-25',
     supportsSingleHtml: true,
-    features: ['responsive', 'animations', 'faq', 'newsletter'],
+    features: ['responsive', 'animations', 'faq', 'newsletter', '3d-webgl'],
+    threejs: true,
     thumbnailImage: LOCAL_ASSETS.saasWorkspace,
     thumbnailPalette: {
       bg: '#F8FAFC',
@@ -129,8 +130,9 @@ export const saasLaunchTemplate: WebsiteTemplate = {
                 <a href="#features" class="sa-btn-s">See Capabilities</a>
               </div>
             </div>
-            <div class="sa-media sa-rev" style="transition-delay:.12s">
-              <img src="${heroImg}" alt="${brand} workspace preview" data-lightbox />
+            <div class="sa-media sa-rev wc-three-host" data-wc-three-host style="transition-delay:.12s">
+              <img class="wc-three-fallback wc-three-hide-when-ready" src="${heroImg}" alt="${brand} workspace preview" data-lightbox />
+              <div class="wc-three-mount wc-three-interactive" data-wc-three="glass-layers" aria-hidden="true"></div>
             </div>
           </div>
         </header>`
@@ -227,8 +229,8 @@ export const saasLaunchTemplate: WebsiteTemplate = {
 .sa-btn-p { padding: 0.82rem 1.5rem; border-radius: var(--wc-radius); background: var(--wc-secondary); color: #fff; text-decoration: none; font-weight: 600; font-size: 0.92rem; transition: transform .2s ease; }
 .sa-btn-p:hover { transform: translateY(-2px); }
 .sa-btn-s { padding: 0.82rem 1.5rem; border-radius: var(--wc-radius); border: 1px solid rgba(15,23,42,0.16); color: var(--wc-primary); text-decoration: none; font-weight: 500; font-size: 0.92rem; }
-.sa-media { border-radius: var(--wc-radius); overflow: hidden; border: 1px solid rgba(15,23,42,0.1); aspect-ratio: 16/10; }
-.sa-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(0.16,1,0.3,1); }
+.sa-media { position: relative; border-radius: var(--wc-radius); overflow: hidden; border: 1px solid rgba(15,23,42,0.1); aspect-ratio: 16/10; background: linear-gradient(135deg, #f1f5f9 0%, #e0e7ff 55%, #f8fafc 100%); }
+.sa-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .65s ease, transform .8s cubic-bezier(0.16,1,0.3,1); }
 .sa-media:hover img { transform: scale(1.03); }
 .sa-sec { padding: var(--wc-space) 1.5rem; }
 .sa-surface { background: var(--wc-surface); border-top: 1px solid rgba(15,23,42,0.06); border-bottom: 1px solid rgba(15,23,42,0.06); }
@@ -272,18 +274,5 @@ export const saasLaunchTemplate: WebsiteTemplate = {
   .sa-links { display: none; }
 }
 `,
-  js: `
-(function () {
-  var f = document.getElementById('sa-waitlist');
-  var msg = document.getElementById('sa-wait-msg');
-  if (f && msg) {
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var inp = f.querySelector('input[type="email"]');
-      msg.textContent = 'Demo preview: "' + (inp ? inp.value.trim() : '') + '" recorded locally.';
-      f.reset();
-    });
-  }
-})();
-`,
+  js: `/* Form submission handled by global WebCraft form runtime (Forms & Bookings settings) */`,
 };

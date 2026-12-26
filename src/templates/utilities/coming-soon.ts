@@ -25,7 +25,8 @@ export const comingSoonTemplate: WebsiteTemplate = {
       { id: 'hero', label: 'Launch Screen', defaultEnabled: true },
       { id: 'footer', label: 'Links', defaultEnabled: true },
     ],
-    features: ['responsive', 'countdown'],
+    features: ['responsive', 'countdown', '3d-webgl'],
+    threejs: true,
     defaultTheme: {
       primaryColor: '#0f172a',
       secondaryColor: '#2563eb',
@@ -45,7 +46,9 @@ export const comingSoonTemplate: WebsiteTemplate = {
     const parts: string[] = [];
 
     if (ctx.isSectionEnabled('hero')) {
-      parts.push(`<main ${secAttr(ctx, 'hero', 'cs-main')}>
+      parts.push(`<main ${secAttr(ctx, 'hero', 'cs-main wc-three-host')} data-wc-three-host>
+        <div class="wc-three-mount" data-wc-three="orbital-astrolabe" aria-hidden="true"></div>
+        <div class="cs-scrim" aria-hidden="true"></div>
         <div class="cs-box">
           <p class="cs-brand">${ctx.escapeHtml(brand)}</p>
           <h1>${ctx.escapeHtml(str(ctx.data.headline))}</h1>
@@ -73,8 +76,9 @@ export const comingSoonTemplate: WebsiteTemplate = {
     return parts.join('\n');
   },
   css: `
-.cs-main { min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 3rem 1.5rem; text-align: center; }
-.cs-box { max-width: 640px; }
+.cs-main { position: relative; min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 3rem 1.5rem; text-align: center; overflow: hidden; }
+.cs-scrim { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(248,250,252,0.82) 0%, rgba(248,250,252,0.38) 65%, rgba(248,250,252,0.68) 100%); pointer-events: none; z-index: 1; }
+.cs-box { position: relative; z-index: 2; max-width: 640px; }
 .cs-brand { font-size: 0.9rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--wc-secondary); margin-bottom: 1.5rem; }
 .cs-box h1 { font-size: clamp(2.2rem, 5.5vw, 3.8rem); font-weight: 400; margin-bottom: 1rem; }
 .cs-desc { color: var(--wc-muted); font-size: 1.05rem; margin-bottom: 2.5rem; }
@@ -103,16 +107,7 @@ export const comingSoonTemplate: WebsiteTemplate = {
     }
     tick(); setInterval(tick, 1000);
   }
-  var f = document.getElementById('csForm');
-  var m = document.getElementById('csMsg');
-  if (f && m) {
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var mail = f.querySelector('[name="mail"]').value.trim();
-      m.textContent = 'Thanks! "' + mail + '" saved locally. Connect a mailing service after hosting to collect live signups.';
-      f.reset();
-    });
-  }
+  /* Notify form submission handled by global WebCraft form runtime (Forms & Bookings settings) */
 })();
 `,
 };

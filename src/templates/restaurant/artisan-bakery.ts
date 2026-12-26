@@ -213,17 +213,5 @@ export const artisanBakeryTemplate: WebsiteTemplate = {
   .bk-links { display: none; }
 }
 `,
-  js: `
-(function () {
-  var f = document.getElementById('bk-form');
-  var m = document.getElementById('bk-msg');
-  if (f && m) {
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      m.textContent = 'Demo preview: loaf request noted locally. Connect WhatsApp or phone orders after export.';
-      f.reset();
-    });
-  }
-})();
-`,
+  js: `/* Form submission handled by global WebCraft form runtime (Forms & Bookings settings) */`,
 };

@@ -12,7 +12,8 @@ export const wellnessStudioTemplate: WebsiteTemplate = {
     version: '1.0.0',
     addedAt: '2026-12-26',
     supportsSingleHtml: true,
-    features: ['responsive', 'animations', 'schedule', 'contact-form'],
+    features: ['responsive', 'animations', 'schedule', 'contact-form', '3d-webgl'],
+    threejs: true,
     thumbnailImage: LOCAL_ASSETS.yogaStudio,
     thumbnailPalette: {
       bg: '#F8F6F1',
@@ -148,6 +149,16 @@ export const wellnessStudioTemplate: WebsiteTemplate = {
                 </div>
               `).join('')}
             </div>
+            <div class="ws-zen-panel ws-rev" style="transition-delay:.14s">
+              <div class="ws-zen-copy">
+                <span class="ws-zen-eyebrow">Breathwork &amp; Balance</span>
+                <h3>Pause for one slow exhale.</h3>
+                <p>Move gently across the water ripple study below while your studio schedule settles into view.</p>
+              </div>
+              <div class="ws-zen-stage wc-three-host" data-wc-three-host>
+                <div class="wc-three-mount wc-three-interactive" data-wc-three="zen-ripples" aria-hidden="true"></div>
+              </div>
+            </div>
           </div>
         </section>`
       : '';
@@ -231,6 +242,11 @@ export const wellnessStudioTemplate: WebsiteTemplate = {
 .ws-time { font-family: "IBM Plex Mono", monospace; font-size: 0.8rem; color: var(--wc-secondary); font-weight: 600; }
 .ws-row h3 { font-size: 1.25rem; font-weight: 400; color: var(--wc-primary); }
 .ws-teacher { font-size: 0.88rem; color: var(--wc-muted); text-align: right; }
+.ws-zen-panel { margin-top: 3rem; display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 2rem; align-items: center; padding: 1.5rem 2rem; background: var(--wc-surface); border-radius: 16px; border: 1px solid rgba(169,120,81,0.22); }
+.ws-zen-eyebrow { font-family: "IBM Plex Mono", monospace; font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wc-secondary); }
+.ws-zen-copy h3 { margin-top: 0.55rem; font-size: 1.55rem; font-weight: 400; color: var(--wc-primary); }
+.ws-zen-copy p { margin-top: 0.5rem; font-size: 0.92rem; color: var(--wc-muted); line-height: 1.65; }
+.ws-zen-stage { position: relative; height: 240px; width: 100%; border-radius: 12px; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.55) 0%, rgba(239,235,225,0.6) 80%); overflow: hidden; }
 .ws-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
 .ws-card { background: var(--wc-bg); padding: 2rem; border-radius: var(--wc-radius); border: 1px solid rgba(47,64,54,0.12); display: flex; flex-direction: column; transition: transform .25s ease, border-color .25s ease; }
 .ws-card:hover { transform: translateY(-4px); border-color: var(--wc-secondary); }
@@ -252,24 +268,13 @@ export const wellnessStudioTemplate: WebsiteTemplate = {
 .ws-rev { opacity: 0; transform: translate3d(0, 22px, 0); transition: opacity .7s cubic-bezier(0.16,1,0.3,1), transform .7s cubic-bezier(0.16,1,0.3,1); }
 .ws-rev.vis, .ws-rev.is-visible, .ws-rev.wc-in-view { opacity: 1; transform: translate3d(0,0,0); }
 @media (max-width: 860px) {
-  .ws-split, .ws-cards, .ws-trial-grid { grid-template-columns: 1fr; }
+  .ws-split, .ws-cards, .ws-trial-grid, .ws-zen-panel { grid-template-columns: 1fr; }
+  .ws-zen-panel { padding: 1.25rem; }
   .ws-stat-grid { grid-template-columns: repeat(2, 1fr); }
   .ws-row { grid-template-columns: 1fr; gap: 0.25rem; }
   .ws-teacher { text-align: left; }
   .ws-links { display: none; }
 }
 `,
-  js: `
-(function () {
-  var f = document.getElementById('ws-form');
-  var m = document.getElementById('ws-msg');
-  if (f && m) {
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      m.textContent = 'Demo preview: trial request saved locally. Connect your booking email after export.';
-      f.reset();
-    });
-  }
-})();
-`,
+  js: `/* Form submission handled by global WebCraft form runtime (Forms & Bookings settings) */`,
 };

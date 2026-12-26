@@ -112,7 +112,8 @@ export const bengaliRajbariRoyalTemplate: WebsiteTemplate = {
       { id: 'faq', label: 'Guest FAQ', optional: true, defaultEnabled: true },
       { id: 'rsvp', label: 'RSVP & Footer', optional: true, defaultEnabled: true },
     ],
-    features: ['responsive', 'animations', 'bengali-tradition', 'countdown', 'feast-menu', 'gallery-lightbox', 'faq-accordion', 'calendar-ics', 'rsvp-form'],
+    features: ['responsive', 'animations', 'bengali-tradition', 'countdown', 'feast-menu', 'gallery-lightbox', 'faq-accordion', 'calendar-ics', 'rsvp-form', '3d-webgl'],
+    threejs: true,
     defaultTheme: {
       primaryColor: '#d4a24c',
       secondaryColor: '#f5e1b8',
@@ -141,10 +142,10 @@ export const bengaliRajbariRoyalTemplate: WebsiteTemplate = {
     const parts: string[] = [];
 
     if (ctx.isSectionEnabled('hero')) {
-      parts.push(`<header ${secAttr(ctx, 'hero', 'rb-hero')}>
+      parts.push(`<header ${secAttr(ctx, 'hero', 'rb-hero wc-three-host')} data-wc-three-host>
         ${heroImg ? `<img class="rb-bg rb-zoom" src="${ctx.escapeAttr(heroImg)}" alt="${ctx.escapeAttr(str(ctx.data.venue_name, 'Rajbari courtyard'))}" />` : ''}
         <div class="rb-scrim"></div>
-        ${showSparks ? GOLDEN_DUST : ''}
+        ${showSparks ? `${GOLDEN_DUST}<div class="wc-three-mount rb-3d" data-wc-three="royal-diyas" aria-hidden="true"></div>` : ''}
         <nav class="rb-nav" aria-label="Section navigation">
           <a href="#families">Lineage</a>
           <a href="#events">Ceremonies</a>
@@ -309,7 +310,9 @@ export const bengaliRajbariRoyalTemplate: WebsiteTemplate = {
 .rb-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .rb-zoom { animation: rbKenBurns 22s ease-in-out infinite alternate; }
 .rb-scrim { position: absolute; inset: 0; background: linear-gradient(to top, rgba(29,11,16,0.94) 0%, rgba(29,11,16,0.45) 50%, rgba(29,11,16,0.74) 100%); }
-.rb-sparks { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.rb-sparks { position: absolute; inset: 0; pointer-events: none; z-index: 1; transition: opacity 0.6s ease; }
+.has-wc-three .rb-sparks { opacity: 0.35; }
+.rb-3d { z-index: 1; }
 .rb-spark { position: absolute; left: var(--x); top: var(--y); width: 4px; height: 4px; border-radius: 50%; background: #fde68a; box-shadow: 0 0 8px 2px rgba(212,162,76,0.7); opacity: 0.3; animation: rbTwinkle var(--dur) ease-in-out infinite; animation-delay: var(--del); }
 .rb-hero-in { position: relative; z-index: 2; max-width: 820px; margin-top: 2rem; }
 .rb-inv { font-size: 0.88rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--wc-primary); font-weight: 600; margin-bottom: 1.25rem; }
@@ -399,11 +402,8 @@ export const bengaliRajbariRoyalTemplate: WebsiteTemplate = {
     tick(); setInterval(tick, 1000);
   }
   var form = document.getElementById('rbForm');
-  var msg = document.getElementById('rbMsg');
-  if (form && msg) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var name = form.querySelector('[name="guest"]').value.trim();
+  if (form) {
+    form.addEventListener('wc:form-success', function () {
       var btn = form.querySelector('button[type="submit"]');
       if (!pr && btn) {
         var r = btn.getBoundingClientRect();
@@ -419,8 +419,6 @@ export const bengaliRajbariRoyalTemplate: WebsiteTemplate = {
           (function (n) { setTimeout(function () { n.remove(); }, 1200); })(s);
         }
       }
-      msg.textContent = 'Shubho Ashirwad, ' + name + '. Your RSVP has been recorded locally.';
-      form.reset();
     });
   }
 })();

@@ -850,18 +850,10 @@ export const weddingElegantTemplate: WebsiteTemplate = {
   }
 
   var form = document.getElementById('hwRsvpForm');
-  var msg = document.getElementById('hwRsvpMsg');
-  if (form && msg) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var name = form.querySelector('[name="guest"]').value.trim();
-      var status = form.querySelector('[name="status"]').value;
+  if (form) {
+    form.addEventListener('wc:form-success', function () {
       var btn = form.querySelector('button[type="submit"]');
       if (btn) launchPetalBurst(btn);
-      msg.textContent = status === 'attending'
-        ? 'Dhanyavaad, ' + name + '! Your joyful presence is noted locally. Please confirm with the family contact to finalize seating.'
-        : 'Dhanyavaad, ' + name + '. Thank you for sending your warm blessings and ashirwad to the couple.';
-      form.reset();
     });
   }
 })();

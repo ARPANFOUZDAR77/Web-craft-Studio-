@@ -313,16 +313,7 @@ export const southIndianMuhurthamTemplate: WebsiteTemplate = {
     }
     tick(); setInterval(tick, 1000);
   }
-  var form = document.getElementById('siForm');
-  var msg = document.getElementById('siMsg');
-  if (form && msg) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var name = form.querySelector('[name="guest"]').value.trim();
-      msg.textContent = 'Vanakkam & thank you, ' + name + '! Your attendance is saved locally.';
-      form.reset();
-    });
-  }
+  /* RSVP submission handled by global WebCraft form runtime (Forms & Bookings settings) */
 })();
 `,
 };

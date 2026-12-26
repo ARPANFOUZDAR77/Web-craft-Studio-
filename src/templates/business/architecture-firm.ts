@@ -12,7 +12,8 @@ export const architectureFirmTemplate: WebsiteTemplate = {
     version: '1.0.0',
     addedAt: '2026-12-26',
     supportsSingleHtml: true,
-    features: ['responsive', 'animations', 'gallery', 'contact-form'],
+    features: ['responsive', 'animations', 'gallery', 'contact-form', '3d-webgl'],
+    threejs: true,
     thumbnailImage: LOCAL_ASSETS.modernArchitecture,
     thumbnailPalette: {
       bg: '#F4F4F1',
@@ -126,6 +127,15 @@ export const architectureFirmTemplate: WebsiteTemplate = {
               <div><strong>03. Detail &amp; Construction</strong><span>Custom joinery drawings and regular site supervision.</span></div>
             </div>
           </div>
+          <div class="ar-wrap ar-model-wrap ar-rev" style="transition-delay:.16s">
+            <div class="ar-model-head">
+              <span>Interactive Spatial Concept Model</span>
+              <span>Move cursor to inspect</span>
+            </div>
+            <div class="ar-model-stage wc-three-host" data-wc-three-host>
+              <div class="wc-three-mount wc-three-interactive" data-wc-three="pavilion-model" aria-hidden="true"></div>
+            </div>
+          </div>
         </section>`
       : '';
 
@@ -175,6 +185,9 @@ export const architectureFirmTemplate: WebsiteTemplate = {
 .ar-steps div { padding-bottom: 1.25rem; border-bottom: 1px solid rgba(25,27,25,0.12); display: flex; flex-direction: column; gap: 0.3rem; }
 .ar-steps strong { font-size: 0.98rem; }
 .ar-steps span { font-size: 0.88rem; color: var(--wc-muted); }
+.ar-model-wrap { margin-top: 3rem; }
+.ar-model-head { display: flex; justify-content: space-between; align-items: baseline; font-family: "IBM Plex Mono", monospace; font-size: 0.78rem; color: var(--wc-muted); padding-bottom: 0.65rem; border-bottom: 1px solid rgba(25,27,25,0.14); }
+.ar-model-stage { position: relative; width: 100%; height: clamp(280px, 38vw, 420px); background: radial-gradient(circle at 50% 40%, #f4f4f1 0%, #e5e4dc 100%); border-bottom: 1px solid rgba(25,27,25,0.14); overflow: hidden; }
 .ar-footer { background: var(--wc-primary); color: var(--wc-btn-text); padding: 4rem 1.5rem; }
 .ar-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; }
 .ar-footer h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 600; }

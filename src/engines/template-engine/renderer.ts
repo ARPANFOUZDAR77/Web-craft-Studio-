@@ -1,4 +1,4 @@
-import { ProjectRecord, SectionConfig, TemplateRenderContext, ThemeSettings, WebsiteTemplate } from '../../types';
+import { FormActionConfig, ProjectRecord, SectionConfig, TemplateRenderContext, ThemeSettings, WebsiteTemplate } from '../../types';
 import { escapeAttr, escapeHtml, safeUrl } from '../../utils/sanitize';
 
 const FONT_STACK_MAP: Record<string, string> = {
@@ -292,7 +292,27 @@ a { color: inherit; }
   opacity: 1 !important;
 }
 .wc-flow img {
-  transition: transform 0.55s cubic-bezier(0.16,1,0.3,1), filter 0.35s ease;
+  transition: transform 0.6s cubic-bezier(0.16,1,0.3,1), filter 0.35s ease;
+}
+.wc-flow article,
+.wc-flow figure {
+  transition: transform 0.32s cubic-bezier(0.16,1,0.3,1), box-shadow 0.32s cubic-bezier(0.16,1,0.3,1), border-color 0.25s ease;
+}
+.wc-flow article:hover {
+  transform: translate3d(0, -4px, 0);
+}
+.wc-flow figure:hover img {
+  transform: scale(1.035);
+}
+.wc-nav-stagger {
+  animation: wcHeroRise 0.56s cubic-bezier(0.16,1,0.3,1) both;
+  animation-delay: var(--wc-delay, 0s);
+}
+.wc-flow section h2 {
+  text-wrap: balance;
+}
+.wc-flow a[href^="#"] {
+  transition: color 0.2s ease, opacity 0.2s ease, transform 0.2s cubic-bezier(0.16,1,0.3,1);
 }
 .wc-flow [data-lightbox]:hover {
   transform: scale(1.028);
@@ -346,9 +366,62 @@ a { color: inherit; }
 .wc-flow details summary { cursor: pointer; list-style: none; }
 .wc-flow details summary::-webkit-details-marker { display: none; }
 .wc-flow details[open] .wc-faq-body { animation: wcAutoFadeUp 0.32s cubic-bezier(0.16,1,0.3,1); }
+.wc-three-host {
+  position: relative;
+  overflow: hidden;
+}
+.wc-three-mount {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wc-three-mount.wc-three-ready {
+  opacity: 1;
+}
+.wc-three-mount.wc-three-interactive {
+  pointer-events: auto;
+}
+.wc-three-fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.65s ease;
+}
+.has-wc-three .wc-three-fallback.wc-three-hide-when-ready {
+  opacity: 0;
+  pointer-events: none;
+}
+.wc-form-status {
+  display: block;
+  width: 100%;
+  margin-top: 0.75rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  min-height: 1.2em;
+}
+.wc-form-status.is-demo {
+  opacity: 0.9;
+}
+.wc-form-status.is-error {
+  color: #dc2626 !important;
+  font-weight: 500;
+}
+.wc-form-fallback-link {
+  display: inline-block;
+  margin-left: 0.45rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: inherit;
+}
 @media (prefers-reduced-motion: reduce) {
   #wc-progress { display: none; }
-  #wc-top-btn, .wc-anim-item, .wc-card-anim, .wc-hero-stagger, .wc-hero-img-anim, .wc-lightbox, .wc-lightbox img, .wc-flow img {
+  #wc-top-btn, .wc-anim-item, .wc-card-anim, .wc-hero-stagger, .wc-hero-img-anim, .wc-nav-stagger, .wc-lightbox, .wc-lightbox img, .wc-flow img, .wc-flow article, .wc-flow figure, .wc-three-mount {
     transition: none !important;
     animation: none !important;
     opacity: 1 !important;
@@ -401,13 +474,13 @@ export function buildMotionRuntimeJs(): string {
       });
     }
 
-    // Stagger hero heading, lead text, and hero action group softly on arrival
+    // Stagger hero heading, lead text, eyebrow, and hero action group softly on arrival
     var heroRoot = flow.querySelector(':scope > header, :scope > section:first-of-type, :scope > div > header:first-of-type');
     if (heroRoot) {
-      var heroItems = heroRoot.querySelectorAll('h1, h1 + p, h1 ~ div > a, h1 ~ a');
+      var heroItems = heroRoot.querySelectorAll('h1, h1 + p, h1 ~ div > a, h1 ~ a, header > div > p:first-child');
       heroItems.forEach(function (el, i) {
         if (!el.closest('nav') && !el.matches(revealSel)) {
-          el.style.setProperty('--wc-delay', (i * 0.08).toFixed(2) + 's');
+          el.style.setProperty('--wc-delay', (Math.min(i, 6) * 0.08).toFixed(2) + 's');
           el.classList.add('wc-hero-stagger');
         }
       });
@@ -415,6 +488,11 @@ export function buildMotionRuntimeJs(): string {
       if (heroImg && getComputedStyle(heroImg).position !== 'absolute') {
         heroImg.classList.add('wc-hero-img-anim');
       }
+      var navLinks = heroRoot.querySelectorAll('nav a');
+      navLinks.forEach(function (lnk, idx) {
+        lnk.style.setProperty('--wc-delay', (Math.min(idx, 8) * 0.04).toFixed(2) + 's');
+        lnk.classList.add('wc-nav-stagger');
+      });
     }
 
     // Tactile click ripple on primary buttons and submit buttons
@@ -622,8 +700,268 @@ export function buildMotionRuntimeJs(): string {
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     });
   });
+
+  // Universal Static-Site Form Handler (mailto, WhatsApp, POST endpoint, external link, or honest demo notice)
+  var formCfg = { mode: 'demo' };
+  try {
+    var cfgEl = document.getElementById('wc-form-config');
+    if (cfgEl && cfgEl.textContent) {
+      var parsedCfg = JSON.parse(cfgEl.textContent);
+      if (parsedCfg && typeof parsedCfg === 'object') formCfg = parsedCfg;
+    }
+  } catch (_err) {
+    formCfg = { mode: 'demo' };
+  }
+
+  function wcIsHttpUrl(raw) {
+    if (typeof raw !== 'string') return false;
+    return /^https?:\\/\\/\\S+$/i.test(raw.trim());
+  }
+
+  function wcCollectFormData(form) {
+    var entries = [];
+    var guestName = '';
+    var controls = form.querySelectorAll('input, select, textarea');
+    controls.forEach(function (el) {
+      var type = (el.getAttribute('type') || '').toLowerCase();
+      if (type === 'submit' || type === 'button' || type === 'reset' || type === 'hidden') return;
+      if ((type === 'checkbox' || type === 'radio') && !el.checked) return;
+      var val = (el.value || '').trim();
+      if (!val) return;
+      var label = '';
+      if (el.id) {
+        var lblEl = form.querySelector('label[for="' + el.id.replace(/"/g, '\\\\"') + '"]');
+        if (lblEl) label = (lblEl.textContent || '').trim();
+      }
+      if (!label) label = (el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.getAttribute('name') || 'Field').trim();
+      label = label.replace(/\\*$/, '').trim();
+      entries.push({ label: label, value: val });
+      if (!guestName && /name|guest/i.test(label + ' ' + (el.getAttribute('name') || ''))) {
+        guestName = val;
+      }
+    });
+    return { entries: entries, guestName: guestName };
+  }
+
+  function wcGetStatusEl(form) {
+    var existing = form.querySelector('.wc-form-status, [role="status"], [aria-live="polite"], [id$="Msg"], [id$="-msg"]');
+    if (existing) {
+      existing.classList.add('wc-form-status');
+      return existing;
+    }
+    var sib = form.nextElementSibling;
+    if (sib && sib.matches('.wc-form-status, [role="status"], [aria-live="polite"], [id$="Msg"], [id$="-msg"], [id="ed-feedback"]')) {
+      sib.classList.add('wc-form-status');
+      return sib;
+    }
+    var created = document.createElement('p');
+    created.className = 'wc-form-status';
+    created.setAttribute('role', 'status');
+    form.appendChild(created);
+    return created;
+  }
+
+  function wcShowStatus(el, text, opts) {
+    opts = opts || {};
+    el.classList.toggle('is-error', Boolean(opts.error));
+    el.classList.toggle('is-demo', Boolean(opts.demo));
+    while (el.firstChild) el.removeChild(el.firstChild);
+    el.appendChild(document.createTextNode(text));
+    if (opts.linkHref && opts.linkLabel) {
+      var a = document.createElement('a');
+      a.className = 'wc-form-fallback-link';
+      a.href = opts.linkHref;
+      a.textContent = opts.linkLabel;
+      if (opts.external !== false) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      }
+      el.appendChild(a);
+    }
+  }
+
+  function wcDispatchSuccess(form, mode, guestName) {
+    try {
+      form.dispatchEvent(new CustomEvent('wc:form-success', {
+        bubbles: true,
+        detail: { mode: mode, name: guestName || '' }
+      }));
+    } catch (_err) {
+      /* ignore older browsers */
+    }
+  }
+
+  function wcFormatMessage(title, entries) {
+    var lines = [];
+    if (title) lines.push(title, '');
+    entries.forEach(function (pair) {
+      lines.push(pair.label + ': ' + pair.value);
+    });
+    return lines.join('\\n');
+  }
+
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || form.tagName !== 'FORM') return;
+    if (form.checkValidity && !form.checkValidity()) return;
+    e.preventDefault();
+    if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+
+    var mode = (formCfg.mode || 'demo').toLowerCase();
+    var statusEl = wcGetStatusEl(form);
+    var collected = wcCollectFormData(form);
+    var defaultSubject = (formCfg.subject && String(formCfg.subject).trim()) || document.title || 'New website inquiry';
+    var customSuccess = formCfg.successMessage && String(formCfg.successMessage).trim();
+
+    if (mode === 'mailto') {
+      var toEmail = (formCfg.email || '').trim();
+      if (!toEmail || toEmail.indexOf('@') < 1) {
+        wcShowStatus(statusEl, 'Email destination is not configured yet. Set a recipient email in Forms & Bookings.', { error: true });
+        return;
+      }
+      var body = wcFormatMessage('', collected.entries);
+      var mailHref = 'mailto:' + encodeURIComponent(toEmail).replace(/%40/g, '@')
+        + '?subject=' + encodeURIComponent(defaultSubject)
+        + '&body=' + encodeURIComponent(body);
+      var mailDone = customSuccess || ('Opening your email app to send this to ' + toEmail + '.');
+      wcShowStatus(statusEl, mailDone, { linkHref: mailHref, linkLabel: 'Open Email App', external: false });
+      try {
+        var tmpMail = document.createElement('a');
+        tmpMail.href = mailHref;
+        document.body.appendChild(tmpMail);
+        tmpMail.click();
+        tmpMail.remove();
+      } catch (_err) {
+        /* fallback link is already rendered */
+      }
+      wcDispatchSuccess(form, 'mailto', collected.guestName);
+      form.reset();
+      return;
+    }
+
+    if (mode === 'whatsapp') {
+      var digits = String(formCfg.whatsapp || '').replace(/[^0-9]/g, '');
+      if (digits.length < 7) {
+        wcShowStatus(statusEl, 'WhatsApp number is not configured yet. Add a phone number with country code in Forms & Bookings.', { error: true });
+        return;
+      }
+      var waText = wcFormatMessage(defaultSubject, collected.entries);
+      var waHref = 'https://wa.me/' + digits + '?text=' + encodeURIComponent(waText);
+      var waDone = customSuccess || 'Ready to send on WhatsApp.';
+      wcShowStatus(statusEl, waDone, { linkHref: waHref, linkLabel: 'Open WhatsApp', external: true });
+      try {
+        window.open(waHref, '_blank', 'noopener,noreferrer');
+      } catch (_err) {
+        /* fallback link is already rendered */
+      }
+      wcDispatchSuccess(form, 'whatsapp', collected.guestName);
+      form.reset();
+      return;
+    }
+
+    if (mode === 'endpoint') {
+      var endpoint = String(formCfg.endpointUrl || '').trim();
+      if (!wcIsHttpUrl(endpoint)) {
+        wcShowStatus(statusEl, 'Form endpoint URL is invalid or missing. Enter a valid https:// URL in Forms & Bookings.', { error: true });
+        return;
+      }
+      var submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+      var origLabel = submitBtn ? (submitBtn.tagName === 'INPUT' ? submitBtn.value : submitBtn.textContent) : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        if (submitBtn.tagName === 'INPUT') submitBtn.value = 'Sending...';
+        else submitBtn.textContent = 'Sending...';
+      }
+      wcShowStatus(statusEl, 'Sending your submission...');
+
+      var fd = new FormData(form);
+      collected.entries.forEach(function (pair, idx) {
+        if (!fd.has(pair.label)) {
+          fd.append('field_' + (idx + 1) + '_' + pair.label.toLowerCase().replace(/[^a-z0-9]+/g, '_'), pair.value);
+        }
+      });
+      if (!fd.has('_subject')) fd.append('_subject', defaultSubject);
+
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: fd
+      }).then(function (res) {
+        if (!res.ok) throw new Error('Server responded with status ' + res.status);
+        var okMsg = customSuccess || ('Thank you' + (collected.guestName ? ', ' + collected.guestName : '') + '! Your submission has been sent.');
+        wcShowStatus(statusEl, okMsg);
+        wcDispatchSuccess(form, 'endpoint', collected.guestName);
+        form.reset();
+      }).catch(function () {
+        wcShowStatus(statusEl, 'Could not send right now. Please check your internet connection or form endpoint URL and try again.', { error: true });
+      }).finally(function () {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          if (submitBtn.tagName === 'INPUT') submitBtn.value = origLabel;
+          else submitBtn.textContent = origLabel;
+        }
+      });
+      return;
+    }
+
+    if (mode === 'external') {
+      var extUrl = String(formCfg.externalUrl || '').trim();
+      if (!wcIsHttpUrl(extUrl)) {
+        wcShowStatus(statusEl, 'Booking or form link is missing. Add a valid https:// URL in Forms & Bookings.', { error: true });
+        return;
+      }
+      var extDone = customSuccess || 'Opening the booking / response form in a new tab.';
+      wcShowStatus(statusEl, extDone, { linkHref: extUrl, linkLabel: 'Open Link', external: true });
+      try {
+        window.open(extUrl, '_blank', 'noopener,noreferrer');
+      } catch (_err) {
+        /* fallback link is already rendered */
+      }
+      wcDispatchSuccess(form, 'external', collected.guestName);
+      form.reset();
+      return;
+    }
+
+    // Honest preview-only mode — never pretend a reservation/order/RSVP reached a server
+    var demoMsg = customSuccess || 'Preview mode only — no live form destination is connected yet. To receive real submissions, open Forms & Bookings in WebCraft Studio and choose Email, WhatsApp, a Form URL, or a Booking Link.';
+    wcShowStatus(statusEl, demoMsg, { demo: true });
+  }, true);
 })();
 `;
+}
+
+function serializeSafeJson(value: unknown): string {
+  return JSON.stringify(value)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+}
+
+function sanitizeFormConfigForEmbed(config?: FormActionConfig): FormActionConfig {
+  if (!config) return { mode: 'demo' };
+  const validModes = new Set(['demo', 'mailto', 'whatsapp', 'endpoint', 'external']);
+  const mode = validModes.has(config.mode) ? config.mode : 'demo';
+  const safeHttp = (url?: string): string | undefined => {
+    if (!url) return undefined;
+    const t = url.trim();
+    return /^https?:\/\/\S+$/i.test(t) ? t : undefined;
+  };
+  return {
+    mode,
+    email: config.email?.trim() || undefined,
+    whatsapp: config.whatsapp?.trim() || undefined,
+    endpointUrl: safeHttp(config.endpointUrl),
+    externalUrl: safeHttp(config.externalUrl),
+    subject: config.subject?.trim() || undefined,
+    successMessage: config.successMessage?.trim() || undefined,
+  };
+}
+
+export function templateHasForms(template: WebsiteTemplate, project: ProjectRecord): boolean {
+  const ctx = createRenderContext(project, { isPreview: true });
+  return /<form\b/i.test(template.renderHtml(ctx));
 }
 
 export function buildCompleteDocument(
@@ -634,6 +972,8 @@ export function buildCompleteDocument(
     imageResolver?: (value: unknown, fallback?: string) => string;
     cssPath?: string;
     jsPath?: string;
+    threeJsPath?: string;
+    inlineThreeJsCode?: string;
     isPreview?: boolean;
   }
 ): { html: string; css: string; js: string } {
@@ -652,9 +992,24 @@ export function buildCompleteDocument(
     ? `<style>\n${fullCss}\n</style>`
     : `<link rel="stylesheet" href="${escapeAttr(options.cssPath ?? 'css/style.css')}" />`;
 
+  let threeScriptBlock = '';
+  if (template.manifest.threejs) {
+    if (options.inlineThreeJsCode) {
+      const safeCode = options.inlineThreeJsCode.replace(/<\/script>/gi, '<\\/script>');
+      threeScriptBlock = `<script>\n${safeCode}\n</script>\n  `;
+    } else if (options.threeJsPath) {
+      threeScriptBlock = `<script src="${escapeAttr(options.threeJsPath)}" defer></script>\n  `;
+    } else if (!options.inlineAssets) {
+      threeScriptBlock = `<script src="js/wc-three.js" defer></script>\n  `;
+    }
+  }
+
   const scriptBlock = options.inlineAssets
     ? `<script>\n${fullJs}\n</script>`
     : `<script src="${escapeAttr(options.jsPath ?? 'js/script.js')}" defer></script>`;
+
+  const embeddedFormConfig = serializeSafeJson(sanitizeFormConfigForEmbed(project.formConfig));
+  const formConfigBlock = `<script id="wc-form-config" type="application/json">${embeddedFormConfig}</script>\n  `;
 
   const html = `<!doctype html>
 <html lang="en">
@@ -670,7 +1025,7 @@ export function buildCompleteDocument(
   <div class="wc-flow">
 ${bodyInner}
   </div>
-  ${scriptBlock}
+  ${formConfigBlock}${threeScriptBlock}${scriptBlock}
 </body>
 </html>`;
 

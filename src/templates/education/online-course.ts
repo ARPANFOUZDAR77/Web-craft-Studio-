@@ -12,7 +12,8 @@ export const onlineCourseTemplate: WebsiteTemplate = {
     version: '1.0.0',
     addedAt: '2026-12-26',
     supportsSingleHtml: true,
-    features: ['responsive', 'animations', 'faq', 'contact-form'],
+    features: ['responsive', 'animations', 'faq', 'contact-form', '3d-webgl'],
+    threejs: true,
     thumbnailPalette: {
       bg: '#0F172A',
       surface: '#1E293B',
@@ -76,7 +77,9 @@ export const onlineCourseTemplate: WebsiteTemplate = {
     const modules = list(ctx.data.modules);
 
     const hero = ctx.isSectionEnabled('hero')
-      ? `<header ${secAttr(ctx, 'hero', 'oc-hero')}>
+      ? `<header ${secAttr(ctx, 'hero', 'oc-hero wc-three-host')} data-wc-three-host>
+          <div class="wc-three-mount" data-wc-three="grid-matrix" aria-hidden="true"></div>
+          <div class="oc-scrim" aria-hidden="true"></div>
           <nav class="oc-nav">
             <a class="oc-brand" href="#hero">${title}</a>
             <div class="oc-links">
@@ -150,12 +153,13 @@ export const onlineCourseTemplate: WebsiteTemplate = {
     return `${hero}${mods}${inst}${enroll}`;
   },
   css: `
-.oc-hero { padding: 1.5rem 1.5rem var(--wc-space); background: radial-gradient(circle at 80% 15%, rgba(56,189,248,0.16), transparent 45%); }
-.oc-nav { max-width: 1080px; margin: 0 auto 4rem; display: flex; justify-content: space-between; align-items: center; }
+.oc-hero { position: relative; padding: 1.5rem 1.5rem var(--wc-space); background: radial-gradient(circle at 80% 15%, rgba(56,189,248,0.16), transparent 45%), var(--wc-bg); overflow: hidden; }
+.oc-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15,23,42,0.58) 0%, rgba(15,23,42,0.72) 55%, rgba(15,23,42,0.9) 100%); pointer-events: none; z-index: 1; }
+.oc-nav { position: relative; z-index: 2; max-width: 1080px; margin: 0 auto 4rem; display: flex; justify-content: space-between; align-items: center; }
 .oc-brand { font-weight: 700; font-size: 1rem; text-decoration: none; color: var(--wc-text); }
 .oc-links { display: flex; gap: 1.75rem; font-size: 0.9rem; color: var(--wc-muted); }
 .oc-links a { text-decoration: none; }
-.oc-hero-inner { max-width: 780px; margin: 0 auto; text-align: center; }
+.oc-hero-inner { position: relative; z-index: 2; max-width: 780px; margin: 0 auto; text-align: center; }
 .oc-kicker { color: var(--wc-primary); font-family: "IBM Plex Mono", monospace; font-size: 0.82rem; margin-bottom: 1rem; }
 .oc-hero h1 { font-size: clamp(2.4rem, 5.4vw, 4.2rem); font-weight: 700; letter-spacing: -0.03em; }
 .oc-sub { margin: 1.25rem auto 0; max-width: 56ch; font-size: 1.06rem; color: var(--wc-muted); line-height: 1.72; }
@@ -196,17 +200,5 @@ export const onlineCourseTemplate: WebsiteTemplate = {
   .oc-mod-body { padding-left: 0; }
 }
 `,
-  js: `
-(function () {
-  var f = document.getElementById('oc-form');
-  var m = document.getElementById('oc-msg');
-  if (f && m) {
-    f.addEventListener('submit', function (e) {
-      e.preventDefault();
-      m.textContent = 'Demo preview: seat request noted locally. Connect your enrollment form after export.';
-      f.reset();
-    });
-  }
-})();
-`,
+  js: `/* Form submission handled by global WebCraft form runtime (Forms & Bookings settings) */`,
 };

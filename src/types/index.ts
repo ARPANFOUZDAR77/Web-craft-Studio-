@@ -112,6 +112,8 @@ export interface TemplateManifest {
   fields: FieldDefinition[];
   sections: TemplateSectionMeta[];
   features: string[];
+  /** True when this template includes an interactive offline Three.js WebGL scene */
+  threejs?: boolean;
   defaultTheme: ThemeSettings;
 }
 
@@ -143,6 +145,18 @@ export interface StoredImage {
 
 export type ProjectDataMap = Record<string, unknown>;
 
+export type FormActionMode = 'demo' | 'mailto' | 'whatsapp' | 'endpoint' | 'external';
+
+export interface FormActionConfig {
+  mode: FormActionMode;
+  email?: string;
+  whatsapp?: string;
+  endpointUrl?: string;
+  externalUrl?: string;
+  subject?: string;
+  successMessage?: string;
+}
+
 export interface ProjectRecord {
   id: string;
   name: string;
@@ -153,6 +167,7 @@ export interface ProjectRecord {
   theme: ThemeSettings;
   sections: SectionConfig[];
   images: Record<string, StoredImage>;
+  formConfig?: FormActionConfig;
   siteTitle?: string;
   siteDescription?: string;
   createdAt: string;

@@ -12,7 +12,8 @@ export const indieMusicianTemplate: WebsiteTemplate = {
     version: '1.0.0',
     addedAt: '2026-12-25',
     supportsSingleHtml: true,
-    features: ['responsive', 'animations', 'schedule', 'contact-form'],
+    features: ['responsive', 'animations', 'schedule', 'contact-form', '3d-webgl'],
+    threejs: true,
     thumbnailImage: LOCAL_ASSETS.musicStudio,
     thumbnailPalette: {
       bg: '#141512',
@@ -117,8 +118,9 @@ export const indieMusicianTemplate: WebsiteTemplate = {
                 <a href="#tour" class="mu-btn-ghost">Live Dates</a>
               </div>
             </div>
-            <div class="mu-frame mu-rev" style="transition-delay:.12s">
-              <img src="${heroImg}" alt="${artist} studio session" data-lightbox />
+            <div class="mu-frame mu-rev wc-three-host" data-wc-three-host style="transition-delay:.12s">
+              <img class="wc-three-fallback wc-three-hide-when-ready" src="${heroImg}" alt="${artist} studio session" data-lightbox />
+              <div class="wc-three-mount wc-three-interactive" data-wc-three="vinyl-stage" aria-hidden="true"></div>
             </div>
           </div>
         </header>`
@@ -209,8 +211,8 @@ export const indieMusicianTemplate: WebsiteTemplate = {
 .mu-btn-primary:hover { transform: translateY(-2px); }
 .mu-btn-ghost { padding: 0.8rem 1.55rem; border: 1px solid rgba(242,239,232,0.28); color: var(--wc-text); border-radius: var(--wc-radius); text-decoration: none; font-size: 0.9rem; transition: border-color .2s ease; }
 .mu-btn-ghost:hover { border-color: var(--wc-primary); }
-.mu-frame { overflow: hidden; border-radius: var(--wc-radius); aspect-ratio: 16/10; border: 1px solid rgba(212,154,82,0.28); }
-.mu-frame img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s cubic-bezier(0.16,1,0.3,1); }
+.mu-frame { position: relative; overflow: hidden; border-radius: var(--wc-radius); aspect-ratio: 16/10; border: 1px solid rgba(212,154,82,0.28); background: radial-gradient(circle at 50% 45%, #2a241b 0%, #141512 75%); }
+.mu-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .65s ease, transform .9s cubic-bezier(0.16,1,0.3,1); }
 .mu-frame:hover img { transform: scale(1.05); }
 .mu-sec { padding: var(--wc-space) 1.5rem; }
 .mu-surface { background: var(--wc-surface); }
