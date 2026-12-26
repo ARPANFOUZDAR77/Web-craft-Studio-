@@ -1,0 +1,6 @@
+{
+  "name": "WebCraft Studio",
+  "description": "An offline-first, no-code multi-purpose website generator with manifest-driven templates, live customization, IndexedDB local storage, and portable ZIP/HTML exports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
